@@ -1,4 +1,4 @@
-const C='ghars-91768294';
+const C='ghars-67cb7f43';
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 const FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png',CDN+'leaflet.min.js',CDN+'leaflet.min.css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));

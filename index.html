@@ -88,6 +88,8 @@ button:active{transform:scale(.97)}
 .btn{box-shadow:0 3px 10px #0002}
 header{box-shadow:0 2px 10px #0004;z-index:2}
 .eye{font-size:18px;padding:4px}
+.emo{display:grid;place-items:center;height:80px;font-size:48px;background:#e3edd2}
+img.ph+*,.emo{border-radius:0}
 </style>
 </head>
 <body>
@@ -109,6 +111,18 @@ const LOGO='<svg class="logo" viewBox="0 0 120 100" fill="none" stroke="#e0ad45"
 const CROPS={'القمح':{img:'wheat',days:155,sub:'متابعة الزراعة',tips:['الري على فترات مناسبة وتجنب التعطيش وقت طرد السنابل','متابعة الأصداء على الأوراق خصوصاً في الجو الرطب','منع الري قرب الحصاد']},
 'بنجر السكر':{img:'beet',days:195,sub:'متابعة الموسم',tips:['تجنب الإفراط في الري لمنع أعفان الجذور','متابعة دودة ورق القطن وتبقع الأوراق','إيقاف الري قبل التقليع بفترة مناسبة']},
 'الفول':{img:'beans',days:150,sub:'متابعة المحصول',tips:['ري خفيف وتجنب تراكم المياه','متابعة التبقع البني والمن','إزالة الهالوك قبل تكوين بذوره']}};
+/* رابط سيرفر التحليل (Cloudflare Worker) */
+const API_URL='';
+const CATS_CROPS={
+'محاصيل حقلية':'🌾 ذرة شامية,🌾 ذرة رفيعة,🌾 أرز,🌾 شعير,🌿 قطن,🎋 قصب السكر,🌿 برسيم,🌻 عباد الشمس,🫘 فول صويا,🥜 فول سوداني,🌿 سمسم,🫘 عدس,🫘 حمص,🫘 فاصوليا جافة,🫘 لوبيا,🫘 حلبة,🌿 كتان,🌿 كانولا',
+'خضروات':'🍅 طماطم,🥔 بطاطس,🧅 بصل,🧄 ثوم,🌶️ فلفل,🍆 باذنجان,🥒 خيار,🥒 كوسة,🎃 قرع,🥬 ملوخية,🥬 بامية,🥬 سبانخ,🥬 خس,🥬 كرنب,🥦 قرنبيط,🥦 بروكلي,🥕 جزر,🥕 لفت,🥕 فجل,🍠 بطاطا,🫛 بسلة,🫛 فاصوليا خضراء,🌿 بقدونس,🌿 كزبرة,🌿 شبت,🌿 جرجير,🌿 خرشوف,🌿 قلقاس',
+'فواكه':'🍊 برتقال,🍊 يوسفي,🍋 ليمون,🍊 جريب فروت,🥭 مانجو,🍇 عنب,🍌 موز,🌴 نخيل البلح,🫒 زيتون,🍓 فراولة,🍉 بطيخ,🍈 كنتالوب وشمام,🍑 خوخ,🍑 مشمش,🍑 برقوق,🍎 تفاح,🍐 كمثرى,🍈 جوافة,🍎 رمان,🌳 تين,🥑 أفوكادو,🥝 كيوي,🍍 أناناس,🌵 تين شوكي,🍒 توت,🌳 قشطة',
+'أعشاب ونباتات طبية':'🌿 نعناع,🌿 ريحان,🌼 بابونج,🌿 ينسون,🌿 كمون,🌿 شمر,🌺 كركديه,🌿 محصول آخر'};
+const GEN=['الري على حسب نوع التربة والجو وتجنب تراكم المياه','اعمل تحليل تربة قبل تحديد كميات السماد','افحص النبات والأوراق من تحت كل أسبوع','صوّر أي إصابة في طبيب النبات الذكي'];
+for(const [cat,list] of Object.entries(CATS_CROPS))for(const x of list.split(',')){const i=x.indexOf(' ');CROPS[x.slice(i+1)]={icon:x.slice(0,i),cat,sub:cat,tips:GEN}}
+for(const n of ['القمح','بنجر السكر','الفول'])CROPS[n].cat='محاصيل حقلية';
+const cropOpts=sel=>[...new Set(Object.values(CROPS).map(c=>c.cat))].map(cat=>`<optgroup label="${cat}">${opts(Object.keys(CROPS).filter(n=>CROPS[n].cat===cat),sel)}</optgroup>`).join('');
+const pic=(c,cls)=>c.img?`<img ${cls} src="${IMG[c.img]}" alt="">`:`<span class="emo">${c.icon}</span>`;
 const OPS=['ري','تسميد','رش','عزيق','حصاد','ملاحظة'];
 const CATS=['تقاوي','سماد','ري','مبيدات','عمالة','إيجار معدات','أخرى'];
 /* كل مرض: المحصول، الأعراض، النصائح */
@@ -204,10 +218,16 @@ V.home=()=>{const acts=activities(),fresh=acts.filter(a=>a.at>db.seen).length;
   <div class="bar">أحدث الأنشطة</div><div class="card">${acts.slice(0,3).map(actHtml).join('')||'<small>لسه مفيش أنشطة. ابدأ بإضافة أرضك من «أراضيي».</small>'}</div></div>`+nav('home')};
 V.notes=()=>{const a=activities();db.seen=Date.now();persist();page('الإشعارات',`<div class="card">${a.slice(0,50).map(actHtml).join('')||'لا توجد إشعارات'}</div>`,'home')};
 
-V.crops=()=>page('محاصيلي',Object.entries(CROPS).map(([n,c])=>`<button class="crop" data-go="crop/${encodeURIComponent(n)}"><img src="${IMG[c.img]}" alt=""><div><b>${n}</b><small>${c.sub} · ${db.lands.filter(l=>l.crop===n).length} أرض</small></div></button>`).join(''),'home');
+V.crops=()=>{page('محاصيلي',`<div class="fld" style="margin-bottom:12px"><input id="q" placeholder="ابحث عن محصول أو فاكهة" aria-label="بحث"></div><div id="list"></div>`,'home');
+  const norm=t=>t.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/^ال/,'');
+  const paint=()=>{const q=norm(document.getElementById('q').value.trim()),all=Object.entries(CROPS).filter(([n])=>norm(n).includes(q)),mine=all.filter(([n])=>db.lands.some(l=>l.crop===n));
+    const card=([n,c])=>`<button class="crop" data-go="crop/${encodeURIComponent(n)}">${pic(c,'')}<div><b>${n}</b><small>${c.sub} · ${db.lands.filter(l=>l.crop===n).length} أرض</small></div></button>`;
+    const sec=(t,l)=>l.length?`<div class="bar" style="margin-bottom:8px">${t}</div>${l.map(card).join('')}`:'';
+    document.getElementById('list').innerHTML=(sec('المزروع عندي',mine)+[...new Set(all.map(x=>x[1].cat))].map(t=>sec(t,all.filter(x=>x[1].cat===t&&!mine.includes(x)))).join(''))||'<div class="card">مفيش نتيجة. اختار «محصول آخر».</div>'};
+  paint();on('#q','input',paint)};
 
 V.crop=name=>{const c=CROPS[name];if(!c)return go('crops');const ls=db.lands.filter(l=>l.crop===name),ops=db.ops.filter(o=>o.crop===name).sort((a,b)=>b.at-a.at);
-  page(name,`<img class="ph" src="${IMG[c.img]}" alt="">${ls.map(l=>{if(!l.planted)return `<div class="card"><b>${esc(l.name)}</b><small>أضف تاريخ الزراعة من تعديل الأرض لمتابعة الموسم</small></div>`;const d=Math.floor((new Date(today())-new Date(l.planted))/864e5),pc=Math.max(0,Math.min(100,d/c.days*100));return `<div class="card"><b>${esc(l.name)}</b><div class="meter"><i style="width:${pc}%"></i></div><small>${d<0?'الزراعة لم تبدأ بعد':`يوم ${d} من حوالي ${c.days} يوم (تقديري)`}</small></div>`}).join('')}
+  page(name,`${pic(c,'class="ph"')}${ls.map(l=>{if(!l.planted||!c.days)return `<div class="card"><b>${esc(l.name)}</b><small>${l.planted?`مزروع من ${esc(l.planted)}`:'أضف تاريخ الزراعة من تعديل الأرض'}</small></div>`;const d=Math.floor((new Date(today())-new Date(l.planted))/864e5),pc=Math.max(0,Math.min(100,d/c.days*100));return `<div class="card"><b>${esc(l.name)}</b><div class="meter"><i style="width:${pc}%"></i></div><small>${d<0?'الزراعة لم تبدأ بعد':`يوم ${d} من حوالي ${c.days} يوم (تقديري)`}</small></div>`}).join('')}
   ${ls.length?`<form id="f" class="card"><b>تسجيل عملية</b><label class="l">الأرض</label><div class="fld"><select name="land">${landOpts()}</select></div><label class="l">العملية</label><div class="fld"><select name="type">${opts(OPS)}</select></div><label class="l">التاريخ</label><div class="fld"><input type="date" name="date" value="${today()}" required></div><label class="l">ملاحظة (اختياري)</label><div class="fld"><input name="note" maxlength="200"></div><br><button class="btn">حفظ العملية</button></form>`:'<div class="card">مفيش أرض مزروعة بالمحصول ده.<br><br><button class="btn" data-go="land">إضافة أرض</button></div>'}
   <div class="card"><b>نصائح عامة</b><ul>${c.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
   <div class="bar">سجل العمليات</div><div class="card">${ops.map(o=>`<div class="row">${actHtml(o)}<button data-del="${esc(o.id)}" aria-label="حذف">🗑️</button></div>`).join('')||'<small>لا توجد عمليات</small>'}</div>`,'home');
@@ -224,7 +244,7 @@ V.land=id=>{const old=land(id);
   page(old?'تعديل الأرض':'إضافة أرض جديدة',`<form id="f"><label class="l">اسم الأرض</label>${fld('land',`name="name" maxlength="50" value="${esc(d.name)}" placeholder="أرض العائلة" required`)}
   <label class="l">القرية</label>${fld('pin',`name="village" maxlength="50" value="${esc(d.village)}" placeholder="كفر الشيخ" required`)}
   <label class="l">المساحة بالفدان</label>${fld('gps',`name="area" inputmode="decimal" value="${esc(d.area)}" placeholder="2.5" required`)}
-  <label class="l">المحصول</label><div class="fld">${ic('sprout')}<select name="crop">${opts(Object.keys(CROPS),d.crop)}</select></div>
+  <label class="l">المحصول</label><div class="fld">${ic('sprout')}<select name="crop">${cropOpts(d.crop)}</select></div>
   <label class="l">تاريخ الزراعة (اختياري)</label><div class="fld"><input type="date" name="planted" value="${esc(d.planted)}"></div><br>
   <button type="button" class="btn g" id="pick">📍 ${d.pts.length?'تم تحديد الموقع - تعديل':'تحديد الموقع على الخريطة'}</button><br><button class="btn">حفظ البيانات</button></form>`,'home');
   const f=document.getElementById('f');
@@ -257,15 +277,31 @@ V.map=id=>{const withPts=db.lands.filter(l=>l.pts?.length),sel=id?land(id):withP
   on('#gps','click',locate);if(!m)return;
   withPts.forEach(l=>{if(l.pts.length>=3)L.polygon(l.pts,{color:l===sel?'#f4c542':'#fff',weight:3,fillOpacity:.1}).addTo(m).on('click',()=>go('map/'+l.id));L.marker(center(l.pts),{icon:pin()}).addTo(m).on('click',()=>go('map/'+l.id))})};
 
-let dr={crop:'القمح',sym:[],photo:null};
+let dr={crop:'القمح',sym:[],photo:null,result:null,busy:false,seq:0};
+async function shrink(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}finally{URL.revokeObjectURL(url)}}
+const lst=(t,a)=>Array.isArray(a)&&a.length?`<b>${t}</b><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+const aiHtml=r=>!r?'':r.error?`<div class="card">⚠️ ${esc(r.error)}</div>`:!r.is_plant?`<div class="card">الصورة مش واضح فيها نبات. قرّب من الورقة أو الثمرة وصوّر في نور كويس.</div>`:`<div class="card"><small>${esc(r.plant)} · درجة الثقة: ${esc(r.confidence)}</small><div class="big" style="font-size:21px">${esc(r.problem)}</div>${lst('العلامات:',r.signs)}${lst('العلاج:',r.treatment)}${lst('التسميد:',r.fertilizer)}<small>${esc(r.note)}</small></div><div class="card">⚠️ تحليل آلي وممكن يغلط. قبل أي رش أو تسميد اسأل المرشد الزراعي.</div>`;
+async function analyze(){
+  if(!API_URL)return toast('التحليل الذكي لسه متفعلش');
+  if(!navigator.onLine)return toast('التحليل محتاج إنترنت');
+  const seq=++dr.seq;dr.busy=true;dr.result=null;render();
+  let res;const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),90000);
+  try{const r=await fetch(API_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:dr.photo.split(',')[1],crop:dr.crop}),signal:ac.signal});res=await r.json();if(!r.ok&&!res.error)throw 0}
+  catch(x){res={error:'تعذر الاتصال بخدمة التحليل، جرب تاني'}}finally{clearTimeout(timer)}
+  if(seq!==dr.seq)return;dr.busy=false;dr.result=res;if(location.hash==='#doctor')render()}
 V.doctor=()=>{const syms=[...new Set(SICK.filter(s=>s[0]===dr.crop).flatMap(s=>s[2]))];
-  page('طبيب النبات الذكي',`<img class="ph" src="${dr.photo||IMG.leaf}" alt="ورقة النبات">
-  <label class="btn g" style="cursor:pointer">📷 صوّر النبات المصاب<input id="cam" type="file" accept="image/*" capture="environment" hidden></label>
-  <small>الصورة للمقارنة فقط. التشخيص بيعتمد على الأعراض اللي تختارها.</small>
-  <label class="l">المحصول</label><div class="fld"><select id="crop">${opts(Object.keys(CROPS),dr.crop)}</select></div>
-  <label class="l">الأعراض اللي شايفها</label><div class="chips">${syms.map(s=>`<label><input type="checkbox" value="${s}" ${dr.sym.includes(s)?'checked':''}>${s}</label>`).join('')}</div><br><button class="btn" id="dx">اعرف السبب المحتمل</button><div id="res" style="margin-top:12px"></div>`,'doctor');
-  on('#cam','change',e=>{const f=e.target.files[0];if(!f)return;if(dr.photo)URL.revokeObjectURL(dr.photo);dr.photo=URL.createObjectURL(f);render()});
-  on('#crop','change',e=>{dr.crop=e.target.value;dr.sym=[];render()});
+  page('طبيب النبات الذكي',`<img class="ph" src="${dr.photo||IMG.leaf}" alt="صورة النبات">
+  <label class="l">المحصول</label><div class="fld"><select id="crop">${cropOpts(dr.crop)}</select></div><br>
+  <label class="btn g" style="cursor:pointer">📷 صوّر النبات<input class="pick" type="file" accept="image/*" capture="environment" hidden></label><br>
+  <label class="btn g" style="cursor:pointer">🖼️ اختار صورة من الموبايل<input class="pick" type="file" accept="image/*" hidden></label><br>
+  ${dr.photo?`<button class="btn" id="ai" ${dr.busy?'disabled':''}>${dr.busy?'⏳ جاري التحليل…':'🔍 حلل الصورة'}</button>`:''}
+  ${API_URL?'<small>الصورة بتتبعت لخدمة ذكاء اصطناعي لتحليلها.</small>':'<small>التحليل الذكي لسه محتاج تفعيل.</small>'}
+  <div style="margin-top:12px">${aiHtml(dr.result)}</div>
+  ${syms.length?`<label class="l">من غير نت: اختار الأعراض</label><div class="chips">${syms.map(x=>`<label><input type="checkbox" value="${x}" ${dr.sym.includes(x)?'checked':''}>${x}</label>`).join('')}</div><br><button class="btn" id="dx">اعرف السبب المحتمل</button><div id="res" style="margin-top:12px"></div>`:''}`,'doctor');
+  const reset=()=>{dr.seq++;dr.busy=false;dr.result=null};
+  on('.pick','change',async e=>{const f=e.target.files[0];if(!f)return;try{dr.photo=await shrink(f);reset();render()}catch(x){toast('الصورة دي مش مدعومة، جرب صورة تانية')}});
+  on('#crop','change',e=>{dr.crop=e.target.value;dr.sym=[];reset();render()});
+  on('#ai','click',analyze);
   on('.chips input','change',()=>{dr.sym=[...app.querySelectorAll('.chips input:checked')].map(i=>i.value);document.getElementById('res').innerHTML=''});
   on('#dx','click',()=>{if(!dr.sym.length)return toast('اختار عرض واحد على الأقل');
     const found=SICK.filter(s=>s[0]===dr.crop).map(s=>({s,m:s[2].filter(x=>dr.sym.includes(x)).length})).filter(x=>x.m).sort((a,b)=>b.m-a.m||b.m/b.s[2].length-a.m/a.s[2].length).slice(0,3);
@@ -307,7 +343,7 @@ V.settings=()=>{page('الإعدادات',`<form id="n" class="card"><b>حساب
   on('#imp','change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=clean(JSON.parse(await f.text()));if(!confirm('البيانات الحالية هتتبدل ببيانات النسخة. متأكد؟'))return;db=data;persist();toast('تم الاسترجاع');render()}catch(x){toast('الملف غير صالح')}});
   on('#out','click',()=>{user=null;db=null;draft=null;save('ghars:session',null);go('login')})};
 
-V.about=()=>page('عن التطبيق',`<div class="card"><b>غرس</b><p>تطبيق يساعد المزارع يتابع أرضه ومحاصيله ومصروفاته.</p></div><div class="card"><b>الخصوصية</b><p>بياناتك محفوظة على موبايلك فقط. عرض الخريطة بيحمّل صورها من خدمة Esri، وفتح الاتجاهات بيرسل موقع الأرض لخرائط جوجل.</p></div><div class="card"><b>تنبيه مهم</b><p>لو مسحت بيانات المتصفح أو نسيت كلمة المرور مش هنقدر نسترجعها. خد نسخة احتياطية من الإعدادات.</p><p>إرشادات طبيب النبات مبدئية، وارجع للمرشد الزراعي قبل أي علاج.</p></div>`,'settings');
+V.about=()=>page('عن التطبيق',`<div class="card"><b>غرس</b><p>تطبيق يساعد المزارع يتابع أرضه ومحاصيله ومصروفاته.</p></div><div class="card"><b>الخصوصية</b><p>بياناتك محفوظة على موبايلك فقط. لما تطلب تحليل صورة، بتتبعت لخدمة Google Gemini، وممكن جوجل تستخدمها لتحسين خدماتها وتتراجع من موظفين، فصوّر النبات بس. عرض الخريطة بيحمّل صورها من خدمة Esri، وفتح الاتجاهات بيرسل موقع الأرض لخرائط جوجل.</p></div><div class="card"><b>تنبيه مهم</b><p>لو مسحت بيانات المتصفح أو نسيت كلمة المرور مش هنقدر نسترجعها. خد نسخة احتياطية من الإعدادات.</p><p>إرشادات طبيب النبات مبدئية، وارجع للمرشد الزراعي قبل أي علاج.</p></div>`,'settings');
 
 /* ===== التنقل ===== */
 function render(){
