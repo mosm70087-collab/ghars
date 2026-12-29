@@ -83,6 +83,7 @@ header{box-shadow:0 2px 10px #0004;z-index:2}
 .emo{display:grid;place-items:center;height:80px;font-size:48px;background:#e3edd2}
 img.ph+*,.emo{border-radius:0}
 .file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:200px;cursor:pointer}
+.chip{background:var(--card);border:1px solid #d8ccab;border-radius:20px;padding:7px 13px}.chip.sel{background:var(--g);color:#fff}.card.me{background:#e3edd2}
 </style>
 <div id="app"></div>
 <script>
@@ -190,7 +191,7 @@ const actHtml=a=>`<div class="row act"><div><b>${a.type==='مصروف'?`مصرو
 V.home=()=>{const acts=activities(),fresh=acts.filter(a=>a.at>db.seen).length;
   app.innerHTML=`<header><button class="ib" data-go="notes" aria-label="الإشعارات">${ic('bell')}${fresh?`<b>${fresh}</b>`:''}</button><h1 class="brand">غرس</h1><button class="ib" data-go="settings" aria-label="حسابي">${ic('user')}</button></header>
   <div class="scroll"><div class="hero"><img src="${IMG.banner}" alt=""><div>مرحباً بك<br>يا ${esc(db.name||'مزارعنا العزيز')} 🌱</div></div>
-  <div class="grid">${[['lands','land','أراضيي'],['reports','chart','التقارير'],['crops','sprout','محاصيلي'],['expenses','wallet','المصروفات']].map(([r,i,t])=>`<button class="tile" data-go="${r}">${tileIc(i)}${t}</button>`).join('')}</div>
+  <div class="grid">${[['lands','land','أراضيي'],['reports','chart','التقارير'],['crops','sprout','محاصيلي'],['expenses','wallet','المصروفات'],['ency','land','الموسوعة'],['ask','sprout','اسأل المهندس'],['calendar','chart','تقويم الزراعة'],['guide','wallet','دليل وحاسبة']].map(([r,i,t])=>`<button class="tile" data-go="${r}">${tileIc(i)}${t}</button>`).join('')}</div>
   <div class="bar">أحدث الأنشطة</div><div class="card">${acts.slice(0,3).map(actHtml).join('')||'<small>لسه مفيش أنشطة. ابدأ بإضافة أرضك من «أراضيي».</small>'}</div></div>`+nav('home')};
 V.notes=()=>{const a=activities();db.seen=Date.now();persist();page('الإشعارات',`<div class="card">${a.slice(0,50).map(actHtml).join('')||'لا توجد إشعارات'}</div>`,'home')};
 
@@ -307,6 +308,46 @@ V.settings=()=>{page('الإعدادات',`<form id="n" class="card"><b>حساب
   on('#out','click',()=>{user=null;db=null;draft=null;save('ghars:session',null);go('login')})};
 
 V.about=()=>page('عن التطبيق',`<div class="card"><b>غرس</b><p>تطبيق يساعد المزارع يتابع أرضه ومحاصيله ومصروفاته.</p></div><div class="card"><b>الخصوصية</b><p>بياناتك محفوظة على موبايلك فقط. لما تطلب تحليل صورة، بتتبعت لـ Claude. فتح الخريطة بيودّيك لخرائط جوجل.</p></div><div class="card"><b>تنبيه مهم</b><p>لو مسحت بيانات المتصفح أو نسيت كلمة المرور مش هنقدر نسترجعها. خد نسخة احتياطية من الإعدادات.</p><p>إرشادات طبيب النبات مبدئية، وارجع للمرشد الزراعي قبل أي علاج.</p></div>`,'settings');
+
+/* ===== الموسوعة ===== */
+const norm=t=>t.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/^ال/,'');
+const SECT=[['about','نبذة'],['season','مواعيد الزراعة في مصر'],['soil','الأرض والمناخ'],['planting','طريقة الزراعة'],['irrigation','الري'],['fertilizer','التسميد'],['pests','الأمراض والآفات'],['harvest','الحصاد'],['storage','التخزين'],['tips','نصائح']];
+const AIMSG={not_granted:'لازم توافق على استخدام الذكاء الاصطناعي. اقفل التطبيق وافتحه تاني ووافق.',rate_limited:'وصلت لحد الاستخدام في حسابك، جرب بعدين.',session_expired:'سجل دخولك في Claude تاني.'};
+const aiErr=e=>AIMSG[e?.code]||'تعذر الاتصال، جرب تاني';
+const val=v=>Array.isArray(v)?`<ul>${v.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(v)}</p>`;
+V.ency=()=>{page('الموسوعة الزراعية',`<div class="fld" style="margin-bottom:12px"><input id="q" placeholder="ابحث عن محصول أو فاكهة" aria-label="بحث"></div><div id="list"></div>`,'home');
+  const paint=()=>{const q=norm(document.getElementById('q').value.trim()),all=Object.entries(CROPS).filter(([n])=>n!=='محصول آخر'&&norm(n).includes(q));
+    document.getElementById('list').innerHTML=[...new Set(all.map(x=>x[1].cat))].map(cat=>`<div class="bar">${cat}</div><div class="card chips">${all.filter(x=>x[1].cat===cat).map(([n,c])=>`<button class="chip" data-go="article/${encodeURIComponent(n)}">${c.icon||'🌾'} ${n}</button>`).join('')}</div>`).join('')||'<div class="card">مفيش نتيجة</div>'};
+  paint();on('#q','input',paint)};
+const loading={},failed={};
+async function write(name){if(loading[name]||!sample)return;loading[name]=true;delete failed[name];render();
+  try{const d=await sample.json(`اكتب مادة موسوعية زراعية عن "${name}" لمزارع مصري بعربية مصرية بسيطة. رد بـ JSON فقط، المفاتيح: ${SECT.map(x=>x[0]+' ('+x[1]+')').join('، ')}. كل قيمة نص قصير أو قائمة نصوص. لا تذكر أسماء تجارية أو جرعات مبيدات. أي كمية سماد اذكر أنها استرشادية وترجع لتحليل التربة. لو غير متأكد من معلومة قل ذلك ولا تخترع.`);
+    if(!d||typeof d!=='object')throw 0;save('ghars:art:'+name,d)}catch(e){failed[name]=aiErr(e)}
+  delete loading[name];if(location.hash.startsWith('#article/'))render()}
+V.article=name=>{const c=CROPS[name];if(!c)return go('ency');const a=load('ghars:art:'+name,null);
+  page(name,`${pic(c,'class="ph"')}${a?SECT.filter(([k])=>a[k]).map(([k,t])=>`<div class="card"><b>${t}</b>${val(a[k])}</div>`).join('')+'<div class="card">⚠️ المقال مكتوب بالذكاء الاصطناعي وممكن يغلط. راجع المرشد الزراعي قبل أي قرار مهم.</div>':`<div class="card">${loading[name]?'⏳ جاري كتابة المقال… استنى شوية':esc(failed[name]||(sample?'اعرض كل المعلومات عن المحصول ده.':aiReady?'المقالات محتاجة تسجيل دخول في Claude.':'جاري التجهيز…'))}</div>${sample&&!loading[name]?'<button class="btn" id="get">📖 اعرض المقال</button>':''}`}`,'home');
+  on('#get','click',()=>write(name))};
+
+const chat={list:[],busy:false};
+V.ask=()=>{page('اسأل المهندس الزراعي',`<div class="card"><small>اسأل عن أي محصول أو مرض أو سماد. الإجابة من الذكاء الاصطناعي وممكن تغلط.</small></div>${chat.list.map((m,i)=>`<div class="card ${m.role==='user'?'me':''}" style="white-space:pre-wrap">${esc(m.content)}</div>`).join('')}${chat.busy?'<div class="card">⏳ بيكتب الرد…</div>':''}<form id="f">${fld('leaf','name="q" maxlength="600" placeholder="مثال: ورق المانجو بيصفر ليه؟" required')}<br><button class="btn">إرسال</button></form>`,'home');
+  onSubmit('f',async e=>{const q=e.q.value.trim();if(!q||chat.busy)return;if(!sample)return toast('الخدمة محتاجة تسجيل دخول في Claude');
+    chat.list.push({role:'user',content:q});chat.busy=true;render();
+    try{const r=await sample([{role:'user',content:'أنت مهندس زراعي مصري. أجب باختصار وبعربية مصرية بسيطة، من غير رموز تنسيق. لا تذكر جرعات مبيدات أو أسماء تجارية، ووجه للمرشد الزراعي عند الخطورة.'},...chat.list.slice(-9)],{cache:false});chat.list.push({role:'assistant',content:r.text})}
+    catch(x){chat.list.push({role:'assistant',content:aiErr(x)})}
+    chat.busy=false;if(location.hash==='#ask'){render();app.querySelector('#f')?.scrollIntoView({block:'end'})}})};
+
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const CAL=[['بطاطس (العروة الصيفي)','قمح: ري وتسميد'],['قصب السكر','بطيخ وكنتالوب تحت الأقبية','قمح: متابعة الأصداء'],['قطن','قصب السكر','ذرة رفيعة (بداية)','فول سوداني (تجهيز الأرض)'],['قطن (متأخر)','أرز (مشتل)','فول سوداني','سمسم','حصاد الفول والبنجر'],['أرز','ذرة شامية','فول صويا','سمسم','حصاد القمح'],['ذرة شامية','متابعة الأرز والقطن'],['ذرة شامية نيلي','متابعة الري في الحر'],['بنجر السكر (بداية العروة المبكرة)','حصاد العنب والمانجو'],['بنجر السكر','برسيم','حصاد القطن والأرز'],['فول بلدي','بنجر السكر','برسيم','ثوم','فراولة'],['قمح','شعير','فول','عدس','بنجر السكر','بصل (شتل)'],['قمح (متأخر)','بصل (شتل)','متابعة ري المحاصيل الشتوية']];
+let month=new Date().getMonth();
+V.calendar=()=>{page('تقويم الزراعة',`<div class="chips" style="margin-bottom:12px">${MONTHS.map((m,i)=>`<button class="chip ${i===month?'sel':''}" data-m="${i}">${m}</button>`).join('')}</div><div class="card"><div class="big">${MONTHS[month]}</div><ul>${CAL[month].map(x=>`<li>${x}</li>`).join('')}</ul><small>المواعيد تقريبية وبتختلف حسب المنطقة والصنف.</small></div>`,'home');
+  on('[data-m]','click',e=>{month=+e.currentTarget.dataset.m;render()})};
+
+const NUT=[['النيتروجين (N)','اصفرار عام يبدأ من الأوراق القديمة وضعف النمو','يوريا، نترات النشادر، سلفات النشادر'],['الفوسفور (P)','ضعف الجذور ولون أخضر غامق أو بنفسجي','سوبر فوسفات، حمض الفوسفوريك'],['البوتاسيوم (K)','احتراق حواف الأوراق القديمة','سلفات البوتاسيوم'],['المغنيسيوم (Mg)','اصفرار بين العروق في الأوراق القديمة','سلفات المغنيسيوم'],['الحديد (Fe)','اصفرار الأوراق الحديثة والعروق خضراء','حديد مخلبي'],['الزنك (Zn)','أوراق صغيرة ومتزاحمة','زنك مخلبي أو سلفات زنك'],['الكالسيوم (Ca)','تشوه القمم الحديثة وعفن طرف الثمرة','نترات الكالسيوم']];
+V.guide=()=>{page('دليل الأسمدة والحاسبة',`<form id="c" class="card"><b>حاسبة المساحة</b><label class="l">فدان</label><div class="fld"><input name="fd" inputmode="decimal"></div><label class="l">قيراط</label><div class="fld"><input name="qr" inputmode="decimal"></div><br><button class="btn">احسب بالمتر</button><p id="cr"></p></form>
+  <form id="t" class="card"><b>حاسبة التكلفة</b><label class="l">تكلفة الفدان (جنيه)</label><div class="fld"><input name="p" inputmode="decimal"></div><label class="l">المساحة (فدان)</label><div class="fld"><input name="a" inputmode="decimal"></div><br><button class="btn">احسب الإجمالي</button><p id="tr"></p></form>
+  <div class="bar">أعراض نقص العناصر</div>${NUT.map(([n,sy,src])=>`<div class="card"><b>${n}</b><p>${sy}</p><small>من مصادره: ${src}</small></div>`).join('')}<div class="card">⚠️ الأعراض متشابهة. اعمل تحليل تربة أو ورق قبل التسميد العلاجي.</div>`,'home');
+  onSubmit('c',e=>{const f=num(e.fd.value||'0'),q=num(e.qr.value||'0');document.getElementById('cr').textContent=f>=0&&q>=0?`${((f+q/24)*4200.83).toLocaleString('en',{maximumFractionDigits:1})} متر مربع`:'اكتب أرقام صحيحة'});
+  onSubmit('t',e=>{const p=num(e.p.value),a=num(e.a.value);document.getElementById('tr').textContent=p>=0&&a>=0?money(p*a):'اكتب أرقام صحيحة'})};
 
 /* ===== التنقل ===== */
 let shown='';
