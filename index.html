@@ -84,6 +84,32 @@ header{box-shadow:0 2px 10px #0004;z-index:2}
 img.ph+*,.emo{border-radius:0}
 .file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:200px;cursor:pointer}
 .chip{background:var(--card);border:1px solid #d8ccab;border-radius:20px;padding:7px 13px}.chip.sel{background:var(--g);color:#fff}.card.me{background:#e3edd2}
+.by{margin-top:6vh;display:flex;flex-direction:column;align-items:center;animation:rise 1s ease both}
+.by small{color:#cfe0d3}.by bdi{font-size:27px;font-weight:800;color:#fff;border-bottom:3px solid var(--gold);padding:0 8px 2px}
+.intro .logo{margin-top:3vh;animation:pop 1.1s .5s cubic-bezier(.2,1.4,.4,1) both}.intro .name{animation:rise .9s 1.1s ease both}.intro>b{animation:rise .9s 1.5s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-15deg)}}@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.grid.three{grid-template-columns:repeat(3,1fr);gap:9px}.grid.three .tile{font-size:13px;padding:12px 4px}.grid.three .tile svg{width:42px;height:38px}
+.alert{display:block;width:100%;text-align:right;background:linear-gradient(135deg,#0b3b24,#155c37);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px}.alert small{color:#d6e8da}.alert span{color:var(--gold);font-weight:700;font-size:13px}
+.thumb{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.hero2{background:var(--g);color:#fff;text-align:center}.hero2 .big{color:var(--gold);font-size:32px}.hero2 small{color:#d6e8da}.hero2.neg{background:#6d231c}
+.meter.red i{background:var(--red)}
+.stage{border:2px solid transparent}.stage.now{border-color:var(--gold)}
+.dn{display:flex;gap:16px;align-items:center}.donut{width:120px;height:120px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,transparent 38%,#000 39%);mask:radial-gradient(circle,transparent 38%,#000 39%)}.dn i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px}
+.btn.o2{background:transparent;border:1px solid #c9bc97;font-size:14px;box-shadow:none}
+.maker{text-align:center}.maker bdi{font-size:22px;font-weight:800;color:var(--g)}
+.splash img{min-height:120px}
+.link.dk{color:var(--g3);word-break:break-word}.card.warn{border:2px solid var(--gold)}
+.big-text .scroll{zoom:1.18}
+.due{display:block;width:100%;background:var(--gold);border-radius:14px;padding:11px;font-weight:800;margin-bottom:10px}
+.tk{width:26px;height:26px;accent-color:var(--g3)}.card.done b{text-decoration:line-through;opacity:.55}
+.cardimg{width:100%;border-radius:16px;display:block}
+.step{display:flex;gap:10px;align-items:center;margin:18px 0 8px}.step small{line-height:1.5}
+.no{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--g);font-weight:800;flex:none}
+.howto{display:block;width:100%;border:2px dashed var(--g3);border-radius:14px;padding:11px;font-weight:800;color:var(--g);margin-bottom:10px}
+.ib.q{border:2px solid var(--gold);border-radius:50%;width:34px;height:34px;font-size:19px;font-weight:800}
+#help{position:absolute;inset:0;background:#000a;z-index:3000;display:flex;align-items:center;padding:18px}#help .card{width:100%;max-height:85%;overflow:auto;margin:0}
+ol{padding-right:22px;line-height:1.9;margin-bottom:8px}
+.lbl{display:block;color:var(--g3);margin-top:6px}
 </style>
 <div id="app"></div>
 <script>
@@ -137,7 +163,7 @@ const mem={};
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):(k in mem?mem[k]:d)}catch(e){return k in mem?mem[k]:d}};
 const save=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('تعذر الحفظ على الجهاز');return false}};
 let user=load('ghars:session',null),db=null;
-const blank=()=>({lands:[],ops:[],exp:[],name:'',seen:0});
+const blank=()=>({lands:[],ops:[],exp:[],sales:[],diag:[],tasks:[],name:'',seen:0});
 const loadDb=()=>{db=Object.assign(blank(),load('ghars:data:'+user,{}))};
 const persist=()=>save('ghars:data:'+user,db);
 
@@ -155,7 +181,7 @@ function sure(m){if(asked===m&&Date.now()-askedAt<6000){asked='';return true}ask
 let tt;function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t);t.style.position='fixed'}t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2800)}
 async function hash(p,salt){const s=salt+'|'+p;if(window.crypto?.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 's:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return 'd:'+h}
 const go=r=>{if(location.hash==='#'+r)render();else location.hash=r};
-const head=(t,back=true)=>`<header>${back?`<button class="ib" data-back aria-label="رجوع">${ic('back')}</button>`:'<span class="ib"></span>'}<h1>${t}</h1><span class="ib"></span></header>`;
+const head=(t,back=true)=>{const k=location.hash.slice(1).split('/')[0],kk={land:'lands',crop:'crops',article:'ency',plan:'lands'}[k]||k;return `<header>${back?`<button class="ib" data-back aria-label="رجوع">${ic('back')}</button>`:'<span class="ib"></span>'}<h1>${t}</h1>${HELP[kk]?`<button class="ib q" data-help="${kk}" aria-label="طريقة الاستخدام">؟</button>`:'<span class="ib"></span>'}</header>`};
 const nav=a=>`<nav>${[['home','home','الرئيسية'],['map','pin','الخريطة'],['doctor','leaf','طبيب النبات'],['settings','gear','الإعدادات']].map(([r,i,t])=>`<button data-go="${r}" class="${a===r?'on':''}">${ic(i)}${t}</button>`).join('')}</nav>`;
 const page=(title,body,tab)=>{app.innerHTML=head(title)+`<div class="scroll">${body}</div>`+(tab?nav(tab):'')};
 const fld=(i,attrs)=>`<div class="fld">${ic(i)}<input ${attrs}>${attrs.includes('type="password"')?'<button type="button" class="eye" data-eye aria-label="إظهار كلمة المرور">👁</button>':''}</div>`;
@@ -168,7 +194,7 @@ const center=pts=>[pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[
 let draft=null;
 /* ===== الشاشات ===== */
 const V={};
-V.splash=()=>{app.innerHTML=`<div class="dark splash" data-go="${user?'home':'login'}">${LOGO}<div class="name">غرس</div><b>كل خطوة في محصولك محسوبة</b><img src="${IMG.field}" alt=""><em>نزرع اليوم.. لنحصد غداً 🌾</em></div>`};
+V.splash=()=>{app.innerHTML=`<div class="dark splash intro" data-go="${user?'home':'login'}"><div class="by"><small>تصميم وتطوير</small><bdi dir="ltr">Eng/Mostafa Mohamed</bdi></div>${LOGO}<div class="name">غرس</div><b>كل خطوة في محصولك محسوبة</b><img src="${IMG.field}" alt=""><em>نزرع اليوم.. لنحصد غداً 🌾</em></div>`};
 
 const authPage=(title,form)=>{app.innerHTML=`<div class="dark">${LOGO}<div class="name">غرس</div><h2>${title}</h2>${form}<img class="farm" src="${IMG.farm}" alt=""></div>`};
 const phoneF=fld('phone','name="phone" inputmode="numeric" placeholder="رقم الموبايل" autocomplete="username" required');
@@ -183,7 +209,7 @@ V.register=()=>{authPage('إنشاء حساب مزارع جديد',`<form id="f"
     if(p.length<6)return toast('كلمة المرور 6 حروف أو أرقام على الأقل');
     if(p!==e.pass2.value)return toast('كلمتا المرور غير متطابقتين');
     const salt=uid();users[ph]={salt,hash:await hash(p,salt)};save('ghars:users',users);
-    user=ph;save('ghars:session',user);loadDb();toast('تم إنشاء الحساب');go('home')})};
+    user=ph;save('ghars:session',user);loadDb();toast('تم إنشاء الحساب');go('howto')})};
 
 const actIcon={'ري':'💧','تسميد':'🌱','رش':'🧴','عزيق':'⛏️','حصاد':'🌾','ملاحظة':'📝','مصروف':'💰','أرض':'🗺️'};
 const activities=()=>[...db.ops,...db.exp.map(x=>({...x,type:'مصروف'})),...db.lands.map(l=>({id:l.id,at:l.at,date:l.date,land:l.id,type:'أرض'}))].sort((a,b)=>b.at-a.at);
@@ -191,8 +217,9 @@ const actHtml=a=>`<div class="row act"><div><b>${a.type==='مصروف'?`مصرو
 V.home=()=>{const acts=activities(),fresh=acts.filter(a=>a.at>db.seen).length;
   app.innerHTML=`<header><button class="ib" data-go="notes" aria-label="الإشعارات">${ic('bell')}${fresh?`<b>${fresh}</b>`:''}</button><h1 class="brand">غرس</h1><button class="ib" data-go="settings" aria-label="حسابي">${ic('user')}</button></header>
   <div class="scroll"><div class="hero"><img src="${IMG.banner}" alt=""><div>مرحباً بك<br>يا ${esc(db.name||'مزارعنا العزيز')} 🌱</div></div>
-  <div class="grid">${[['lands','land','أراضيي'],['reports','chart','التقارير'],['crops','sprout','محاصيلي'],['expenses','wallet','المصروفات'],['ency','land','الموسوعة'],['ask','sprout','اسأل المهندس'],['calendar','chart','تقويم الزراعة'],['guide','wallet','دليل وحاسبة']].map(([r,i,t])=>`<button class="tile" data-go="${r}">${tileIc(i)}${t}</button>`).join('')}</div>
-  <div class="bar">أحدث الأنشطة</div><div class="card">${acts.slice(0,3).map(actHtml).join('')||'<small>لسه مفيش أنشطة. ابدأ بإضافة أرضك من «أراضيي».</small>'}</div></div>`+nav('home')};
+  ${dueTasks().length?`<button class="due" data-go="tasks">🔔 عندك ${dueTasks().length} مهمة مستنياك</button>`:''}${alerts()}<button class="howto" data-go="howto">📘 إزاي تستخدم التطبيق؟</button>${db.lands.length?'':'<button class="btn" data-go="land" style="margin-bottom:10px">ابدأ: ضيف أرضك الأولى</button>'}${stepsHtml()}
+  ${db.lands.length?(hasDemo()?'<button class="btn o2" id="undemo">مسح البيانات التجريبية</button>':''):'<button class="btn" id="demo">🎬 جرّب ببيانات تجريبية</button>'}<div class="bar">أحدث الأنشطة</div><div class="card">${acts.slice(0,3).map(actHtml).join('')||'<small>لسه مفيش أنشطة. ابدأ بإضافة أرضك من «أراضيي».</small>'}</div></div>`+nav('home');
+  on('#demo','click',()=>{addDemo();render()});on('#undemo','click',()=>{if(sure('مسح البيانات التجريبية؟')){removeDemo();render()}})};
 V.notes=()=>{const a=activities();db.seen=Date.now();persist();page('الإشعارات',`<div class="card">${a.slice(0,50).map(actHtml).join('')||'لا توجد إشعارات'}</div>`,'home')};
 
 V.crops=()=>{page('محاصيلي',`<div class="fld" style="margin-bottom:12px"><input id="q" placeholder="ابحث عن محصول أو فاكهة" aria-label="بحث"></div><div id="list"></div>`,'home');
@@ -212,8 +239,8 @@ V.crop=name=>{const c=CROPS[name];if(!c)return go('crops');const ls=db.lands.fil
   onSubmit('f',e=>{db.ops.push({id:uid(),at:Date.now(),crop:name,land:e.land.value,type:e.type.value,date:e.date.value,note:e.note.value.trim()});persist();toast('تم حفظ العملية');render()});
   on('[data-del]','click',e=>{if(sure('حذف العملية؟')){db.ops=db.ops.filter(o=>o.id!==e.currentTarget.dataset.del);persist();render()}})};
 
-V.lands=()=>{page('أراضيي',db.lands.map(l=>`<div class="card"><div class="row"><div><b>${esc(l.name)}</b><small>${esc(l.village)} · ${esc(l.area)} فدان · ${esc(l.crop)}</small></div>${ic('land')}</div><div class="row" style="margin-top:10px"><button class="btn g" data-go="map/${esc(l.id)}">الخريطة</button><button class="btn" style="margin:0" data-go="land/${esc(l.id)}">تعديل</button><button class="btn r" style="margin:0" data-del="${esc(l.id)}">حذف</button></div></div>`).join('')+`<button class="btn" data-go="land">+ إضافة أرض جديدة</button>`,'home');
-  on('[data-del]','click',e=>{const id=e.currentTarget.dataset.del;if(sure('حذف الأرض وسجل عملياتها؟ المصروفات هتفضل كمصروفات عامة.')){db.lands=db.lands.filter(l=>l.id!==id);db.ops=db.ops.filter(o=>o.land!==id);db.exp.forEach(x=>{if(x.land===id)x.land=''});persist();render()}})};
+V.lands=()=>{page('أراضيي',db.lands.map(l=>`<div class="card"><div class="row"><div><b>${esc(l.name)}</b><small>${esc(l.village)} · ${esc(l.area)} فدان · ${esc(l.crop)}</small></div>${ic('land')}</div><button class="btn" style="margin-top:10px" data-go="plan/${esc(l.id)}">✨ خطة الموسم</button><div class="row" style="margin-top:10px"><button class="btn g" data-go="map/${esc(l.id)}">الخريطة</button><button class="btn" style="margin:0" data-go="land/${esc(l.id)}">تعديل</button><button class="btn r" style="margin:0" data-del="${esc(l.id)}">حذف</button></div></div>`).join('')+`<button class="btn" data-go="land">+ إضافة أرض جديدة</button>`,'home');
+  on('[data-del]','click',e=>{const id=e.currentTarget.dataset.del;if(sure('حذف الأرض وسجل عملياتها؟ المصروفات هتفضل كمصروفات عامة.')){db.lands=db.lands.filter(l=>l.id!==id);db.ops=db.ops.filter(o=>o.land!==id);db.exp.forEach(x=>{if(x.land===id)x.land=''});db.tasks.forEach(x=>{if(x.land===id)x.land=''});persist();render()}})};
 
 V.land=id=>{const old=land(id);
   if(!draft||draft.key!==(id||'new'))draft={key:id||'new',name:'',village:'',area:'',crop:'القمح',planted:'',pts:[],...(old||{})};
@@ -230,7 +257,7 @@ V.land=id=>{const old=land(id);
   onSubmit('f',()=>{keep();const a=num(d.area);
     if(!d.name.trim()||!d.village.trim())return toast('اكتب اسم الأرض والقرية');
     if(!(a>0&&a<100000))return toast('اكتب مساحة صحيحة');
-    const rec={id:old?old.id:uid(),at:old?old.at:Date.now(),date:old?old.date:today(),name:d.name.trim(),village:d.village.trim(),area:a,crop:d.crop,planted:d.planted,pts:d.pts};
+    const rec={id:old?old.id:uid(),at:old?old.at:Date.now(),date:old?old.date:today(),name:d.name.trim(),village:d.village.trim(),area:a,crop:d.crop,planted:d.planted,pts:d.pts,demo:!!old?.demo};
     if(old)Object.assign(old,rec);else db.lands.push(rec);
     persist();draft=null;toast('تم حفظ الأرض');go('lands')})};
 
@@ -242,6 +269,11 @@ async function shrink(file){const url=URL.createObjectURL(file);try{const im=new
 const lst=(t,a)=>Array.isArray(a)&&a.length?`<b>${t}</b><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
 const aiHtml=r=>!r?'':r.error?`<div class="card">⚠️ ${esc(r.error)}</div>`:!r.is_plant?`<div class="card">الصورة مش واضح فيها نبات. قرّب من الورقة أو الثمرة وصوّر في نور كويس.</div>`:`<div class="card"><small>${esc(r.plant)} · درجة الثقة: ${esc(r.confidence)}</small><div class="big" style="font-size:21px">${esc(r.problem)}</div>${lst('العلامات:',r.signs)}${lst('العلاج:',r.treatment)}${lst('التسميد:',r.fertilizer)}<small>${esc(r.note)}</small></div><div class="card">⚠️ تحليل آلي وممكن يغلط. قبل أي رش أو تسميد اسأل المرشد الزراعي.</div>`;
 const AIERR={not_granted:'لازم توافق على استخدام الذكاء الاصطناعي. اقفل التطبيق وافتحه تاني ووافق.',rate_limited:'وصلت لحد الاستخدام في حسابك، جرب بعدين.',image_rejected:'الصورة دي مش مناسبة، جرب صورة تانية.',session_expired:'سجل دخولك في Claude تاني.'};
+async function remember(r,photo,crop){const owner=db;let thumb='';try{const im=new Image();im.src=photo;await im.decode();const k=160/Math.max(im.width,im.height),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);thumb=c.toDataURL('image/jpeg',.7)}catch(e){}
+  if(db!==owner)return;db.diag.unshift({date:today(),crop,problem:String(r.problem||''),confidence:String(r.confidence||''),thumb});db.diag=db.diag.slice(0,15);persist();if(location.hash==='#doctor')render()}
+const arVoice=()=>window.speechSynthesis?.getVoices().find(v=>/^ar/i.test(v.lang));
+window.speechSynthesis?.getVoices();
+function speak(){const r=dr.result,v=arVoice();if(!r||!v)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance([r.problem,...(r.treatment||[]),...(r.fertilizer||[])].join('. '));u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
 async function analyze(){
   if(!sample)return toast('التحليل الذكي مش متاح هنا');
   const seq=++dr.seq;dr.busy=true;dr.result=null;render();
@@ -251,7 +283,7 @@ async function analyze(){
 {"is_plant":true,"plant":"اسم النبات","problem":"اسم المرض أو الآفة أو نقص العنصر، أو: النبات يبدو سليماً","confidence":"عالية أو متوسطة أو ضعيفة","signs":["..."],"treatment":["..."],"fertilizer":["..."],"note":"..."}
 اكتب بعربية مصرية بسيطة. لو الصورة غير واضحة لا تخمن واجعل الثقة ضعيفة. لو ليست نباتاً اجعل is_plant=false. لا تذكر جرعات مبيدات أو أسماء تجارية. في التسميد اذكر العناصر المحتاجها النبات وانصح بتحليل التربة قبل تحديد الكميات.`,{images:blob,modelTier:'default'})}
   catch(e){res={error:AIERR[e?.code]||'تعذر التحليل، جرب تاني'}}
-  if(seq!==dr.seq)return;dr.busy=false;dr.result=res;if(location.hash==='#doctor')render()}
+  if(seq!==dr.seq)return;dr.busy=false;dr.result=res;if(db&&res.is_plant)remember(res,dr.photo,dr.crop);if(location.hash==='#doctor')render()}
 V.doctor=()=>{const syms=[...new Set(SICK.filter(s=>s[0]===dr.crop).flatMap(s=>s[2]))];
   page('طبيب النبات الذكي',`<img class="ph" src="${dr.photo||IMG.leaf}" alt="صورة النبات">
   <label class="l">المحصول</label><div class="fld"><select id="crop">${cropOpts(dr.crop)}</select></div><br>
@@ -260,18 +292,20 @@ V.doctor=()=>{const syms=[...new Set(SICK.filter(s=>s[0]===dr.crop).flatMap(s=>s
   <small>لو الزرار مفتحش الكاميرا أو الصور، افتح لينك التطبيق في متصفح Chrome.</small><br>
   ${dr.photo?`<button class="btn" id="ai" ${dr.busy?'disabled':''}>${dr.busy?'⏳ جاري التحليل…':'🔍 حلل الصورة'}</button>`:''}
   <small>${!aiReady?'جاري تجهيز التحليل الذكي…':sample?'الصورة بتتبعت لـ Claude لتحليلها، ومن حساب المستخدم.':'التحليل الذكي محتاج تفتح التطبيق وأنت مسجل دخول في Claude.'}</small>
-  <div style="margin-top:12px">${aiHtml(dr.result)}</div>
+  <div style="margin-top:12px">${aiHtml(dr.result)}</div>${dr.result?.is_plant?'<button class="btn" id="cure">💊 دور على العلاج وسعره</button><br>':''}<form id="cf" class="card"><b>عارف اسم المرض؟</b>${fld('leaf','name="p" maxlength="120" placeholder="مثال: البياض الدقيقي" required')}<br><button class="btn g">💊 العلاج المتوفر</button></form>${dr.result?.is_plant&&arVoice()?'<button class="btn g" id="say">🔊 اسمع النتيجة</button>':''}
   ${syms.length?`<label class="l">أو علّم على الأعراض اللي شايفها</label><div class="chips">${syms.map(x=>`<label><input type="checkbox" value="${x}" ${dr.sym.includes(x)?'checked':''}>${x}</label>`).join('')}</div><br><button class="btn" id="dx">اعرف السبب المحتمل</button><div id="res" style="margin-top:12px"></div>`:'<div class="card">المحصول ده تشخيصه بالصورة بس.</div>'}`,'doctor');
   const reset=()=>{dr.seq++;dr.busy=false;dr.result=null};
   on('.pick','change',async e=>{const f=e.target.files[0];if(!f)return;toast('جاري تجهيز الصورة…');try{dr.photo=await shrink(f);reset();render();app.querySelector('#ai')?.scrollIntoView({block:'center'});toast('الصورة جاهزة، دوس «حلل الصورة»')}catch(x){toast('الصورة دي مش مدعومة، جرب صورة تانية')}});
   on('#crop','change',e=>{dr.crop=e.target.value;dr.sym=[];reset();render()});
-  on('#ai','click',analyze);
+  on('#ai','click',analyze);on('#say','click',speak);on('#cure','click',()=>openCure(dr.crop,dr.result.problem));
+  on('#cf','submit',e=>{e.preventDefault();const v=e.target.elements.p.value.trim();if(v)openCure(dr.crop,v)});
+  if(db.diag.length)app.querySelector('.scroll').insertAdjacentHTML('beforeend',`<div class="bar">سجل التشخيصات</div><div class="card">${db.diag.map(x=>`<div class="row act">${x.thumb?`<img class="thumb" src="${x.thumb}" alt="">`:''}<div style="flex:1"><b>${esc(x.problem)}</b><small>${esc(x.crop)} · ${esc(x.date)} · ثقة ${esc(x.confidence)}</small></div></div>`).join('')}</div>`);
   on('.chips input','change',()=>{dr.sym=[...app.querySelectorAll('.chips input:checked')].map(i=>i.value);if(dr.sym.length)app.querySelector('#dx').click();else document.getElementById('res').innerHTML=''});
   on('#dx','click',()=>{if(!dr.sym.length)return toast('اختار عرض واحد على الأقل');
     const found=SICK.filter(s=>s[0]===dr.crop).map(s=>({s,m:s[2].filter(x=>dr.sym.includes(x)).length})).filter(x=>x.m).sort((a,b)=>b.m-a.m||b.m/b.s[2].length-a.m/a.s[2].length).slice(0,3);
     const r=document.getElementById('res');
     r.innerHTML=found.map(({s,m})=>`<div class="card"><small>سبب محتمل · تطابق ${m} من ${dr.sym.length} أعراض</small><div class="big">${s[1]}</div><b>نصائح العلاج:</b><ul>${s[3].map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('')+'<div class="card">⚠️ ده إرشاد مبدئي مش تشخيص مؤكد. قبل أي رش اسأل المرشد الزراعي أو الجمعية الزراعية، والتزم بالجرعة وفترة الأمان المكتوبة على العبوة.</div>';
-    r.scrollIntoView({behavior:'smooth',block:'nearest'})})};
+    found.forEach(({s:d},i)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='💊 علاج '+d[1];b.style.marginBottom='12px';b.onclick=()=>openCure(dr.crop,d[1]);r.children[i].after(b)});r.scrollIntoView({behavior:'smooth',block:'nearest'})})};
 
 V.expenses=()=>{const list=[...db.exp].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at),total=list.reduce((s,x)=>s+x.amount,0);
   page('المصروفات',`<div class="card"><small>إجمالي المصروفات</small><div class="big">${money(total)}</div></div>
@@ -280,10 +314,13 @@ V.expenses=()=>{const list=[...db.exp].sort((a,b)=>b.date.localeCompare(a.date)|
   onSubmit('f',e=>{const a=num(e.amount.value);if(!(a>0&&a<1e9))return toast('اكتب مبلغ صحيح');db.exp.push({id:uid(),at:Date.now(),cat:e.cat.value,amount:a,land:e.land.value,date:e.date.value,note:e.note.value.trim()});persist();toast('تم حفظ المصروف');render()});
   on('[data-del]','click',e=>{if(sure('حذف المصروف؟')){db.exp=db.exp.filter(x=>x.id!==e.currentTarget.dataset.del);persist();render()}})};
 
+const donut=()=>{const g={};db.exp.forEach(x=>g[x.cat]=(g[x.cat]||0)+x.amount);const t=sum(db.exp);if(!t)return '';const col=['#155c37','#e0ad45','#7aa843','#b3362b','#3f7fa6','#8a5a2b','#777'];let at=0;
+  const e=Object.entries(g).sort((a,b)=>b[1]-a[1]);const parts=e.map(([k,v],i)=>{const a=at;at+=v/t*100;return `${col[i]} ${a}% ${at}%`});
+  return `<div class="card dn"><div class="donut" style="background:conic-gradient(${parts.join(',')})"></div><div>${e.map(([k,v],i)=>`<div><i style="background:${col[i]}"></i>${esc(k)} ${Math.round(v/t*100)}%</div>`).join('')}</div></div>`};
 V.reports=()=>{const total=db.exp.reduce((s,x)=>s+x.amount,0),area=db.lands.reduce((s,l)=>s+Number(l.area),0);
   const group=key=>{const g={};db.exp.forEach(x=>{const k=key(x);g[k]=(g[k]||0)+x.amount});return Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${money(v)}</b></div><div class="meter"><i style="width:${v/total*100}%"></i></div>`).join('')||'<small>لا توجد بيانات</small>'};
   page('التقارير',`<div class="grid"><div class="card"><small>عدد الأراضي</small><div class="big">${db.lands.length}</div></div><div class="card"><small>المساحة (فدان)</small><div class="big">${+area.toFixed(2)}</div></div><div class="card"><small>العمليات</small><div class="big">${db.ops.length}</div></div><div class="card"><small>المصروفات</small><div class="big" style="font-size:18px">${money(total)}</div></div></div>
-  <div class="card"><b>المصروفات حسب البند</b>${group(x=>x.cat)}</div><div class="card"><b>المصروفات حسب الأرض</b>${group(x=>x.land?landName(x.land):'عام')}</div>
+  ${donut()}<div class="card"><b>المصروفات حسب البند</b>${group(x=>x.cat)}</div><div class="card"><b>المصروفات حسب الأرض</b>${group(x=>x.land?landName(x.land):'عام')}</div>
   <button class="btn" id="csv">تنزيل المصروفات (Excel / CSV)</button>`,'home');
   on('#csv','click',()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
     download('ghars-expenses.csv','\ufeff'+[['التاريخ','البند','المبلغ','الأرض','ملاحظة'],...db.exp.map(x=>[x.date,x.cat,x.amount,x.land?landName(x.land):'عام',x.note])].map(r=>r.map(q).join(',')).join('\n'),'text/csv')})};
@@ -293,21 +330,25 @@ function download(name,text){if(!downloads)return toast('التنزيل مش م�
 function clean(o){const s=(v,n=200)=>String(v??'').slice(0,n),id=v=>/^[a-z0-9]{1,30}$/i.test(v)?v:'',dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'';
   if(!o||!Array.isArray(o.lands)||!Array.isArray(o.ops)||!Array.isArray(o.exp))throw 0;
   return {name:s(o.name,40),seen:+o.seen||0,
-  lands:o.lands.map(l=>({id:id(l.id)||uid(),at:+l.at||0,date:dt(l.date),name:s(l.name,50),village:s(l.village,50),area:+l.area||0,crop:CROPS[l.crop]?l.crop:'القمح',planted:dt(l.planted),pts:(Array.isArray(l.pts)?l.pts:[]).filter(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])).map(p=>[+p[0],+p[1]])})),
+  sales:(Array.isArray(o.sales)?o.sales:[]).map(x=>({id:id(x.id)||uid(),date:dt(x.date),land:id(x.land),amount:+x.amount||0,note:s(x.note),demo:!!x.demo})),
+  tasks:(Array.isArray(o.tasks)?o.tasks:[]).map(x=>({id:id(x.id)||uid(),title:s(x.title,100),date:dt(x.date),land:id(x.land),done:!!x.done,demo:!!x.demo})),
+  diag:(Array.isArray(o.diag)?o.diag:[]).slice(0,15).map(x=>({date:dt(x.date),crop:s(x.crop,30),problem:s(x.problem),confidence:s(x.confidence,20),thumb:/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.thumb)?x.thumb:''})),
+  lands:o.lands.map(l=>({demo:!!l.demo,id:id(l.id)||uid(),at:+l.at||0,date:dt(l.date),name:s(l.name,50),village:s(l.village,50),area:+l.area||0,crop:CROPS[l.crop]?l.crop:'القمح',planted:dt(l.planted),pts:(Array.isArray(l.pts)?l.pts:[]).filter(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])).map(p=>[+p[0],+p[1]])})),
   ops:o.ops.map(x=>({id:id(x.id)||uid(),at:+x.at||0,date:dt(x.date),crop:s(x.crop,30),land:id(x.land),type:OPS.includes(x.type)?x.type:'ملاحظة',note:s(x.note)})),
   exp:o.exp.map(x=>({id:id(x.id)||uid(),at:+x.at||0,date:dt(x.date),cat:CATS.includes(x.cat)?x.cat:'أخرى',amount:+x.amount||0,land:id(x.land),note:s(x.note)}))}}
 
 V.settings=()=>{page('الإعدادات',`<form id="n" class="card"><b>حسابي</b><small>${esc(user)}</small><label class="l">الاسم</label>${fld('user',`name="nm" maxlength="40" value="${esc(db.name)}"`)}<br><button class="btn">حفظ الاسم</button></form>
   <form id="p" class="card"><b>تغيير كلمة المرور</b><br>${fld('lock','name="old" type="password" placeholder="الحالية" required')}<br>${fld('lock','name="nw" type="password" placeholder="الجديدة" required')}<br><button class="btn">تغيير</button></form>
   <div class="card"><b>النسخ الاحتياطي</b><small>بياناتك محفوظة على هذا الجهاز فقط. خد نسخة كل فترة.</small><br><button class="btn g" id="exp">تنزيل نسخة</button><br><label class="btn g" style="cursor:pointer">استرجاع نسخة<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
-  <button class="btn g" data-go="about">عن التطبيق والخصوصية</button><button class="btn r" id="out">تسجيل الخروج</button>`,'settings');
+  <button class="btn g" id="big">🔠 ${load('ghars:big',false)?'رجّع الخط العادي':'كبّر الخط'}</button><button class="btn g" data-go="about">عن المشروع والخصوصية</button><button class="btn r" id="out">تسجيل الخروج</button>`,'settings');
   onSubmit('n',e=>{db.name=e.nm.value.trim();persist();toast('تم الحفظ')});
   onSubmit('p',async(e,form)=>{const users=load('ghars:users',{}),u=users[user];if(!u||await hash(e.old.value,u.salt)!==u.hash)return toast('كلمة المرور الحالية غير صحيحة');if(e.nw.value.length<6)return toast('6 حروف أو أرقام على الأقل');u.hash=await hash(e.nw.value,u.salt);save('ghars:users',users);form.reset();toast('تم تغيير كلمة المرور')});
+  on('#big','click',()=>{save('ghars:big',!load('ghars:big',false));applyBig();render()});
   on('#exp','click',()=>download('ghars-backup.json',JSON.stringify(db),'application/json'));
   on('#imp','change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=clean(JSON.parse(await f.text()));if(!sure('اختار الملف مرة كمان لاستبدال البيانات')){e.target.value='';return}db=data;persist();toast('تم الاسترجاع');render()}catch(x){toast('الملف غير صالح')}});
   on('#out','click',()=>{user=null;db=null;draft=null;save('ghars:session',null);go('login')})};
 
-V.about=()=>page('عن التطبيق',`<div class="card"><b>غرس</b><p>تطبيق يساعد المزارع يتابع أرضه ومحاصيله ومصروفاته.</p></div><div class="card"><b>الخصوصية</b><p>بياناتك محفوظة على موبايلك فقط. لما تطلب تحليل صورة، بتتبعت لـ Claude. فتح الخريطة بيودّيك لخرائط جوجل.</p></div><div class="card"><b>تنبيه مهم</b><p>لو مسحت بيانات المتصفح أو نسيت كلمة المرور مش هنقدر نسترجعها. خد نسخة احتياطية من الإعدادات.</p><p>إرشادات طبيب النبات مبدئية، وارجع للمرشد الزراعي قبل أي علاج.</p></div>`,'settings');
+V.about=()=>page('عن المشروع',`<div class="card maker"><small>تصميم وتطوير</small><bdi dir="ltr">Eng/Mostafa Mohamed</bdi></div><div class="card"><b>المشكلة</b><p>المزارع بيتابع أرضه ومصروفاته من الذاكرة، وتشخيص المرض ممكن يتأخر.</p><b>الحل</b><ul><li>طبيب نبات بيحلل الصورة بالذكاء الاصطناعي</li><li>خطة موسم لكل أرض</li><li>حساب المصروفات والأرباح</li><li>موسوعة محاصيل ومهندس زراعي للأسئلة</li></ul></div><div class="card"><b>غرس</b><p>تطبيق يساعد المزارع يتابع أرضه ومحاصيله ومصروفاته.</p></div><div class="card"><b>الخصوصية</b><p>بياناتك محفوظة على موبايلك فقط. لما تطلب تحليل صورة، بتتبعت لـ Claude. فتح الخريطة بيودّيك لخرائط جوجل.</p></div><div class="card"><b>تنبيه مهم</b><p>لو مسحت بيانات المتصفح أو نسيت كلمة المرور مش هنقدر نسترجعها. خد نسخة احتياطية من الإعدادات.</p><p>إرشادات طبيب النبات مبدئية، وارجع للمرشد الزراعي قبل أي علاج.</p></div>`,'settings');
 
 /* ===== الموسوعة ===== */
 const norm=t=>t.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/^ال/,'');
@@ -329,9 +370,9 @@ V.article=name=>{const c=CROPS[name];if(!c)return go('ency');const a=load('ghars
   on('#get','click',()=>write(name))};
 
 const chat={list:[],busy:false};
-V.ask=()=>{page('اسأل المهندس الزراعي',`<div class="card"><small>اسأل عن أي محصول أو مرض أو سماد. الإجابة من الذكاء الاصطناعي وممكن تغلط.</small></div>${chat.list.map((m,i)=>`<div class="card ${m.role==='user'?'me':''}" style="white-space:pre-wrap">${esc(m.content)}</div>`).join('')}${chat.busy?'<div class="card">⏳ بيكتب الرد…</div>':''}<form id="f">${fld('leaf','name="q" maxlength="600" placeholder="مثال: ورق المانجو بيصفر ليه؟" required')}<br><button class="btn">إرسال</button></form>`,'home');
+V.ask=()=>{page('اسأل المهندس الزراعي',`<div class="card"><small>اسأل عن أي محصول أو مرض أو سماد. الإجابة من الذكاء الاصطناعي وممكن تغلط.</small></div>${chat.list.map((m,i)=>`<div class="card ${m.role==='user'?'me':''}" style="white-space:pre-wrap">${esc(m.content)}</div>`).join('')}${chat.busy?'<div class="card">⏳ بيكتب الرد…</div>':''}<form id="f">${fld('leaf',`name="q" maxlength="600" value="${esc(askPre)}" placeholder="مثال: ورق المانجو بيصفر ليه؟" required`)}<br><button class="btn">إرسال</button></form>`,'home');
   onSubmit('f',async e=>{const q=e.q.value.trim();if(!q||chat.busy)return;if(!sample)return toast('الخدمة محتاجة تسجيل دخول في Claude');
-    chat.list.push({role:'user',content:q});chat.busy=true;render();
+    askPre='';chat.list.push({role:'user',content:q});chat.busy=true;render();
     try{const r=await sample([{role:'user',content:'أنت مهندس زراعي مصري. أجب باختصار وبعربية مصرية بسيطة، من غير رموز تنسيق. لا تذكر جرعات مبيدات أو أسماء تجارية، ووجه للمرشد الزراعي عند الخطورة.'},...chat.list.slice(-9)],{cache:false});chat.list.push({role:'assistant',content:r.text})}
     catch(x){chat.list.push({role:'assistant',content:aiErr(x)})}
     chat.busy=false;if(location.hash==='#ask'){render();app.querySelector('#f')?.scrollIntoView({block:'end'})}})};
@@ -349,9 +390,135 @@ V.guide=()=>{page('دليل الأسمدة والحاسبة',`<form id="c" class
   onSubmit('c',e=>{const f=num(e.fd.value||'0'),q=num(e.qr.value||'0');document.getElementById('cr').textContent=f>=0&&q>=0?`${((f+q/24)*4200.83).toLocaleString('en',{maximumFractionDigits:1})} متر مربع`:'اكتب أرقام صحيحة'});
   onSubmit('t',e=>{const p=num(e.p.value),a=num(e.a.value);document.getElementById('tr').textContent=p>=0&&a>=0?money(p*a):'اكتب أرقام صحيحة'})};
 
+/* ===== الأرباح ===== */
+const sum=a=>a.reduce((t,x)=>t+x.amount,0);
+V.profit=()=>{const inc=sum(db.sales),out=sum(db.exp);
+  const per=db.lands.map(l=>{const i=sum(db.sales.filter(x=>x.land===l.id)),o=sum(db.exp.filter(x=>x.land===l.id));return {l,i,o,p:i-o}});
+  const max=Math.max(1,...per.map(x=>Math.max(x.i,x.o)));
+  page('حساب الأرباح',`<div class="card hero2 ${inc-out<0?'neg':''}"><small>${inc-out<0?'صافي الخسارة':'صافي الربح'}</small><div class="big">${money(Math.abs(inc-out))}</div><small>إيرادات ${money(inc)} · مصروفات ${money(out)}</small></div>
+  ${per.map(({l,i,o,p})=>`<div class="card"><b>${esc(l.name)}</b><small>إيراد ${money(i)}</small><div class="meter"><i style="width:${i/max*100}%"></i></div><small>مصروف ${money(o)}</small><div class="meter red"><i style="width:${o/max*100}%"></i></div><b>${i?`${p<0?'خسارة':'ربح'} الفدان: ${money(Math.abs(p/(l.area||1)))}`:'لسه مفيش بيع متسجل'}</b></div>`).join('')}
+  ${db.lands.length?`<form id="f" class="card"><b>تسجيل بيع محصول</b><label class="l">الأرض</label><div class="fld"><select name="land">${landOpts()}</select></div><label class="l">قيمة البيع (جنيه)</label><div class="fld"><input name="amount" inputmode="decimal" required></div><label class="l">ملاحظة</label><div class="fld"><input name="note" maxlength="100"></div><br><button class="btn">حفظ</button></form>`:'<div class="card">أضف أرضك الأول.<br><br><button class="btn" data-go="land">إضافة أرض</button></div>'}
+  <div class="card">${db.sales.map(x=>`<div class="row act"><div><b>${money(x.amount)}</b><small>${esc(x.date)} - ${esc(landName(x.land))} ${esc(x.note)}</small></div><button data-del="${esc(x.id)}" aria-label="حذف">🗑️</button></div>`).join('')||'<small>لا توجد مبيعات</small>'}</div>`,'home');
+  onSubmit('f',e=>{const a=num(e.amount.value);if(!(a>0&&a<1e10))return toast('اكتب مبلغ صحيح');db.sales.push({id:uid(),date:today(),land:e.land.value,amount:a,note:e.note.value.trim()});persist();toast('تم الحفظ');render()});
+  on('[data-del]','click',e=>{if(sure('حذف عملية البيع؟')){db.sales=db.sales.filter(x=>x.id!==e.currentTarget.dataset.del);persist();render()}})};
+
+/* ===== خطة الموسم الذكية ===== */
+const planBusy={},planErr={};
+const since=d=>Math.floor((new Date(today())-new Date(d))/864e5);
+async function makePlan(l,key){if(planBusy[key]||!sample)return;planBusy[key]=true;delete planErr[key];render();
+  try{const r=await sample.json(`أنت مهندس زراعي مصري. اعمل خطة موسم لمحصول ${JSON.stringify(l.crop)} مساحة ${l.area} فدان في ${JSON.stringify(l.village)}. رد بـ JSON فقط: {"stages":[{"title":"اسم المرحلة","from":0,"to":20,"tasks":["..."]}]} حيث from وto أيام من الزراعة. من 5 إلى 8 مراحل، بعربية مصرية بسيطة، من غير جرعات مبيدات أو أسماء تجارية.`);
+    if(!Array.isArray(r?.stages)||!r.stages.length)throw 0;save(key,r)}catch(e){planErr[key]=aiErr(e)}
+  delete planBusy[key];if(location.hash.startsWith('#plan/'))render()}
+V.plan=id=>{const l=land(id);if(!l)return go('lands');const key=`ghars:plan:${user}:${l.id}:${l.crop}:${l.area}`,p=load(key,null),d=l.planted?since(l.planted):null;
+  page('خطة الموسم',`<div class="card"><b>${esc(l.name)}</b><small>${esc(l.crop)} · ${esc(l.area)} فدان${d!==null&&d>=0?` · اليوم ${d} من الزراعة`:''}</small></div>
+  ${p?p.stages.map(x=>{const now=d!==null&&d>=+x.from&&d<=+x.to;return `<div class="card stage ${now?'now':''}"><small>من يوم ${esc(x.from)} إلى ${esc(x.to)}${now?' · أنت هنا':''}</small><b>${esc(x.title)}</b>${val(x.tasks)}</div>`}).join('')+'<div class="card">⚠️ خطة مقترحة بالذكاء الاصطناعي. راجعها مع المرشد الزراعي.</div>':`<div class="card">${planBusy[key]?'⏳ بيجهز الخطة…':esc(planErr[key]||(sample?'خطة مراحل ومهام على حسب محصولك ومساحتك.':'الخطة محتاجة تسجيل دخول في Claude.'))}</div>${sample&&!planBusy[key]?'<button class="btn" id="mk">✨ اعمل خطة الموسم</button>':''}`}`,'home');
+  on('#mk','click',()=>makePlan(l,key))};
+
+/* ===== تنبيهات ووضع العرض ===== */
+function alerts(){return db.lands.map(l=>{const w=db.ops.filter(o=>o.land===l.id&&o.type==='ري').map(o=>o.date).sort().pop();const n=w?since(w):null;
+  return `<button class="alert" data-go="plan/${esc(l.id)}"><b>${esc(l.name)} · ${esc(l.crop)}</b><small>${n===null?'مفيش ري متسجل لسه':n<=0?'آخر ري: النهارده':`آخر ري من ${n} يوم`}${l.planted&&since(l.planted)>=0?` · عمر الزرع ${since(l.planted)} يوم`:''}</small><span>خطة الموسم ✨</span></button>`}).join('')}
+const ago=n=>{const d=new Date(today());d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+const hasDemo=()=>db.lands.some(l=>l.demo);
+function addDemo(){if(hasDemo())return;const a=uid(),b=uid(),t=Date.now();
+  db.lands.push({id:a,at:t-3,date:ago(50),name:'أرض العائلة (تجريبي)',village:'كفر الشيخ',area:2.5,crop:'القمح',planted:ago(50),pts:[],demo:true},{id:b,at:t-2,date:ago(90),name:'الأرض البحرية (تجريبي)',village:'دسوق',area:1.5,crop:'بنجر السكر',planted:ago(95),pts:[],demo:true});
+  [[a,'القمح','ري',6],[a,'القمح','تسميد',12],[b,'بنجر السكر','ري',2],[b,'بنجر السكر','عزيق',20]].forEach(([land,crop,type,n])=>db.ops.push({id:uid(),at:t-n*864e5,crop,land,type,date:ago(n),note:'',demo:true}));
+  [['تقاوي',3200,a],['سماد',5400,a],['ري',1200,a],['عمالة',2800,b],['سماد',3100,b]].forEach(([cat,amount,land],i)=>db.exp.push({id:uid(),at:t-(i+1)*864e5,cat,amount,land,date:ago(i*7+1),note:'',demo:true}));
+  db.sales.push({id:uid(),date:ago(3),land:b,amount:21000,note:'توريد (تجريبي)',demo:true});
+  db.tasks.push({id:uid(),title:'ري القمح',date:today(),land:a,done:false,demo:true},{id:uid(),title:'فحص أوراق البنجر',date:ago(-3),land:b,done:false,demo:true});persist()}
+function removeDemo(){const ids=db.lands.filter(l=>l.demo).map(l=>l.id),keep=x=>!ids.includes(x.land);
+  db.lands=db.lands.filter(l=>!l.demo);db.ops=db.ops.filter(keep);db.exp=db.exp.filter(keep);db.sales=db.sales.filter(keep);db.tasks=db.tasks.filter(x=>!x.demo&&keep(x));persist()}
+
+/* ===== العلاج المتوفر في مصر (بحث حي) ===== */
+let cureQ={crop:'',problem:''},canSearch=null,askPre='';
+const cures={};
+const APC='http://www.apc.gov.eg/ar/';
+const urlKey=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.host.replace(/^www\d?\./,'')+x.pathname.replace(/\/+$/,'')+x.search:''}catch(e){return ''}};
+const openCure=(crop,problem)=>{cureQ={crop,problem:String(problem).slice(0,120)};go('cure')};
+async function findCure(q){const key=q.crop+'|'+q.problem;if(cures[key]?.busy||!sample)return;cures[key]={busy:true};render();
+  try{const r=await sample(`ابحث على الإنترنت عن منتجات العلاج المتاحة في مصر للمشكلة ${JSON.stringify(q.problem)} على محصول ${JSON.stringify(q.crop)}. الأولوية للمبيدات المسجلة لدى لجنة مبيدات الآفات الزراعية المصرية (apc.gov.eg) على نفس المحصول. لو المشكلة نقص عنصر ابحث عن أسمدة.
+رد بـ JSON فقط بدون أي كلام: {"items":[{"trade":"الاسم التجاري","ingredient":"المادة الفعالة","company":"الشركة","registered":"مسجل على المحصول ده حسب المصدر: نعم أو غير مؤكد","price":"السعر بالجنيه مع حجم العبوة كما ورد في الصفحة، أو نص فارغ","url":"رابط الصفحة التي وجدت فيها المعلومة"}],"tips":["إجراءات بدون مبيدات"]}
+حد أقصى 5 منتجات. ممنوع تخترع اسم أو شركة أو سعر أو رابط. لو لم تجد اترك items فارغة. لا تذكر جرعات.`,{webSearch:true,cache:false});
+    const t=r.text,d=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),src=(r.sources||[]).filter(x=>urlKey(x.url)),known=new Set(src.map(x=>urlKey(x.url)));
+    cures[key]={items:(Array.isArray(d.items)?d.items:[]).filter(x=>known.has(urlKey(x.url))).slice(0,5),tips:Array.isArray(d.tips)?d.tips:[],src:src.slice(0,6)}}
+  catch(e){cures[key]={error:aiErr(e)}}
+  if(location.hash==='#cure')render()}
+const ext=(u,t)=>`<a class="link dk" target="_blank" rel="noopener" href="${esc(u)}">${esc(t)} ↗</a>`;
+V.cure=()=>{const q=cureQ;if(!q.problem)return go('doctor');const c=cures[q.crop+'|'+q.problem];
+  if(canSearch===null&&sample)Promise.resolve(sample.limits?.()).then(l=>{canSearch=!!l?.webSearch},()=>{canSearch=false}).then(()=>{if(location.hash==='#cure')render()});
+  let body;
+  if(c?.busy)body='<div class="card">⏳ بيدور على النت… ممكن ياخد دقيقة</div>';
+  else if(c&&!c.error)body=(c.items.map(x=>`<div class="card"><div class="big" style="font-size:19px">${esc(x.trade)}</div><small>المادة الفعالة: ${esc(x.ingredient)}</small><small>الشركة: ${esc(x.company)}</small><small>التسجيل على المحصول: ${esc(x.registered)}</small><b>${x.price?'السعر: '+esc(x.price):'السعر: اسأل في محل المبيدات'}</b><br>${ext(x.url,'المصدر')}</div>`).join('')||'<div class="card">ملقيناش منتج بمصدر واضح. راجع قاعدة لجنة المبيدات أو المرشد الزراعي.</div>')+(c.tips.length?`<div class="card"><b>من غير مبيدات</b>${val(c.tips)}</div>`:'')+(c.src.length?`<div class="card"><b>صفحات البحث</b>${c.src.map(x=>`<div>${ext(x.url,x.title||x.url)}</div>`).join('')}</div>`:'');
+  else body=`<div class="card">${esc(c?.error||(!sample?'البحث محتاج تسجيل دخول في Claude.':canSearch===false?'البحث على النت مش متاح في الحساب أو التطبيق ده. استخدم قاعدة لجنة المبيدات.':'هندور على منتجات متاحة في مصر ونعرض مصدر كل معلومة.'))}</div>${sample&&canSearch?'<button class="btn" id="find">🔎 دور على العلاج</button>':''}`;
+  page('العلاج المتوفر',`<div class="card"><small>${esc(q.crop)}</small><b>${esc(q.problem)}</b></div>${body}
+  <div class="card warn"><b>⚠️ قبل ما تشتري أو ترش</b><ul><li>اتأكد من التشخيص مع المرشد الزراعي</li><li>اتأكد إن المبيد مسجل على محصولك: ${ext(APC,'لجنة المبيدات')}</li><li>التزم بالجرعة وفترة الأمان المكتوبة على العبوة</li><li>البس كمامة وجوانتي</li><li>السعر بيتغير، اتأكد منه في المحل</li></ul></div>
+  <button class="btn g" id="more">💬 اسأل المهندس عن الحالة دي</button>`,'doctor');
+  on('#find','click',()=>findCure(q));on('#more','click',()=>{askPre=`محصول ${q.crop} عنده ${q.problem}. أعمل إيه؟`;go('ask')})};
+
+/* ===== مهامي ===== */
+const dueTasks=()=>db.tasks.filter(x=>!x.done&&x.date<=today());
+V.tasks=()=>{const list=[...db.tasks].sort((a,b)=>a.done-b.done||a.date.localeCompare(b.date));
+  page('مهامي',`<form id="f" class="card"><b>مهمة جديدة</b><label class="l">المهمة</label><div class="fld"><input name="t" maxlength="100" placeholder="مثال: رش أو ري أو شراء سماد" required></div><label class="l">الأرض</label><div class="fld"><select name="land">${landOpts('',true)}</select></div><label class="l">الميعاد</label><div class="fld"><input type="date" name="date" value="${today()}" required></div><br><button class="btn">إضافة</button></form>
+  ${list.map(x=>`<div class="card row ${x.done?'done':''}"><input type="checkbox" class="tk" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="تمت"><div style="flex:1"><b>${esc(x.title)}</b><small>${esc(x.date)}${x.land?' - '+esc(landName(x.land)):''}${!x.done&&x.date<today()?' · متأخرة':''}</small></div><button data-del="${esc(x.id)}" aria-label="حذف">🗑️</button></div>`).join('')||'<div class="card">لا توجد مهام</div>'}`,'home');
+  onSubmit('f',e=>{const t=e.t.value.trim();if(!t)return;db.tasks.push({id:uid(),title:t,date:e.date.value,land:e.land.value,done:false});persist();render()});
+  on('.tk','change',e=>{const x=db.tasks.find(y=>y.id===e.target.dataset.id);x.done=e.target.checked;persist();render()});
+  on('[data-del]','click',e=>{if(sure('حذف المهمة؟')){db.tasks=db.tasks.filter(x=>x.id!==e.currentTarget.dataset.del);persist();render()}})};
+
+/* ===== توقع الربح ===== */
+V.forecast=()=>{const f=(n,l)=>`<label class="l">${l}</label><div class="fld"><input name="${n}" inputmode="decimal" required></div>`;
+  page('توقع الربح',`<form id="f" class="card"><small>اكتب أرقامك المتوقعة قبل ما تزرع.</small>${f('area','المساحة (فدان)')}${f('yield','إنتاج الفدان المتوقع (أردب أو طن)')}${f('price','سعر بيع الوحدة (جنيه)')}${f('cost','تكلفة الفدان (جنيه)')}<br><button class="btn">احسب</button></form><div id="out"></div>`,'home');
+  onSubmit('f',e=>{const [a,y,p,c]=['area','yield','price','cost'].map(k=>num(e[k].value));if(![a,y,p,c].every(v=>v>0&&v<1e9))return toast('اكتب أرقام صحيحة أكبر من صفر');
+    const inc=a*y*p,out=a*c,net=inc-out;
+    document.getElementById('out').innerHTML=`<div class="card hero2 ${net<0?'neg':''}"><small>${net<0?'خسارة متوقعة':'ربح متوقع'}</small><div class="big">${money(Math.abs(net))}</div><small>إيراد ${money(inc)} · تكلفة ${money(out)}</small></div><div class="card"><b>أقل سعر بيع يغطي التكلفة</b><div class="big">${money(c/y)}</div><b>أقل إنتاج للفدان يغطي التكلفة</b><div class="big">${(c/p).toFixed(2)}</div><small>لو السعر نزل 10%: ${inc*.9-out<0?'خسارة':'ربح'} ${money(Math.abs(inc*.9-out))}</small></div>`;
+    document.getElementById('out').scrollIntoView({block:'nearest'})})};
+
+/* ===== بطاقة الأرض ===== */
+function drawCard(l){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.direction='rtl';x.textAlign='center';
+  x.fillStyle='#0b3b24';x.fillRect(0,0,1080,1350);x.strokeStyle='#e0ad45';x.lineWidth=8;x.strokeRect(40,40,1000,1270);
+  const t=(v,y,size,color,bold=700)=>{x.fillStyle=color;x.font=`${bold} ${size}px Cairo, Tahoma, sans-serif`;x.fillText(v,540,y,940)};
+  const cost=sum(db.exp.filter(e=>e.land===l.id)),inc=sum(db.sales.filter(e=>e.land===l.id)),ops=db.ops.filter(o=>o.land===l.id).length;
+  t('غرس',190,120,'#e0ad45',800);t(l.name,340,64,'#fff',800);t(`${l.village} · ${l.area} فدان`,430,44,'#cfe0d3');
+  [['المحصول',l.crop],['عمر الزرع',l.planted&&since(l.planted)>=0?since(l.planted)+' يوم':'غير محدد'],['عدد العمليات',String(ops)],['المصروفات',money(cost)],['الإيرادات',money(inc)]].forEach(([k,v],i)=>{const y=560+i*130;t(k,y,34,'#cfe0d3',400);t(v,y+58,52,'#fff',800)});
+  t('تصميم وتطوير Eng/Mostafa Mohamed',1260,34,'#e0ad45');return c}
+let cardId='';
+V.cards=()=>{const l=land(cardId)||db.lands[0];
+  page('بطاقة الأرض',l?`<div class="fld" style="margin-bottom:12px"><select id="sel">${landOpts(l.id)}</select></div><img class="cardimg" id="img" alt="بطاقة ${esc(l.name)}"><br><br><button class="btn" id="dl">⬇️ تنزيل البطاقة صورة</button>`:'<div class="card">أضف أرضك الأول.<br><br><button class="btn" data-go="land">إضافة أرض</button></div>','home');
+  if(!l)return;const c=drawCard(l);document.getElementById('img').src=c.toDataURL('image/png');
+  on('#sel','change',e=>{cardId=e.target.value;render()});
+  on('#dl','click',()=>c.toBlob(b=>download('ghars-card.png',b)))};
+
+/* ===== الترتيب ودليل الاستخدام ===== */
+const STEPS=[
+['قبل ما تزرع','اعرف هتزرع إيه وهتكسب كام',[['forecast','wallet','توقع الربح'],['calendar','chart','تقويم الزراعة'],['ency','land','الموسوعة']]],
+['سجّل أرضك','دي أهم خطوة، وباقي التطبيق بيبني عليها',[['lands','land','أراضيي'],['crops','sprout','محاصيلي']]],
+['تابع زرعك','مهامك اليومية وحساباتك السريعة',[['tasks','sprout','مهامي'],['guide','wallet','دليل وحاسبة']]],
+['لو في مشكلة','شخّص المرض أو اسأل',[['doctor','sprout','طبيب النبات'],['ask','sprout','اسأل المهندس']]],
+['احسب مكسبك','سجّل اللي صرفته واللي بعته',[['expenses','wallet','المصروفات'],['profit','chart','حساب الأرباح'],['reports','chart','التقارير'],['cards','land','بطاقة الأرض']]]];
+const HELP={
+forecast:['توقع الربح','تعرف قبل الزراعة هتكسب ولا هتخسر، وأقل سعر بيع يغطي تكلفتك.',['اكتب المساحة وإنتاج الفدان المتوقع','اكتب سعر البيع وتكلفة الفدان','دوس «احسب»']],
+calendar:['تقويم الزراعة','تعرف أهم المحاصيل والأعمال في كل شهر.',['دوس على اسم الشهر','اقرا المحاصيل والأعمال المناسبة فيه']],
+ency:['الموسوعة','معلومات عن كل محصول وفاكهة.',['اكتب اسم المحصول في البحث ودوس عليه','دوس «اعرض المقال»']],
+lands:['أراضيي','تحفظ بيانات كل أرض، ومنها التطبيق بيحسب ويتابع.',['دوس «إضافة أرض جديدة»','اكتب الاسم والقرية والمساحة واختار المحصول وتاريخ الزراعة','دوس «حفظ البيانات»','دوس «خطة الموسم» عشان تشوف المراحل']],
+crops:['محاصيلي','تسجل الري والتسميد والرش لكل محصول وتتابع عمر الزرع.',['اختار المحصول','في «تسجيل عملية» اختار الأرض ونوع العملية','دوس «حفظ العملية»']],
+tasks:['مهامي','متنساش مواعيد الري والرش والشرا.',['اكتب المهمة وميعادها','دوس «إضافة»','لما تخلصها علّم على المربع']],
+guide:['دليل وحاسبة','تحسب المساحة والتكلفة وتعرف أعراض نقص العناصر.',['اكتب الفدان والقيراط ودوس «احسب بالمتر»','اكتب تكلفة الفدان والمساحة عشان تعرف الإجمالي']],
+doctor:['طبيب النبات','تعرف المرض من صورة، وتدور على علاجه.',['اختار المحصول','صوّر الورقة المصابة من قريب في نور كويس','دوس «حلل الصورة»','دوس «دور على العلاج» وراجع المصدر قبل ما تشتري']],
+cure:['العلاج المتوفر','تشوف منتجات في مصر ومصدر كل معلومة.',['دوس «دور على العلاج»','افتح المصدر واتأكد إن المبيد مسجل على محصولك','اسأل المرشد الزراعي قبل الرش']],
+ask:['اسأل المهندس','تسأل أي سؤال زراعي وتاخد رد.',['اكتب سؤالك بالتفصيل: المحصول والأعراض','دوس «إرسال»']],
+expenses:['المصروفات','تعرف فلوسك راحت فين.',['اختار البند واكتب المبلغ','اختار الأرض','دوس «حفظ المصروف»']],
+profit:['حساب الأرباح','صافي ربحك وربح الفدان لكل أرض.',['بعد ما تبيع اختار الأرض','اكتب قيمة البيع ودوس «حفظ»']],
+reports:['التقارير','ملخص أرضك ومصروفاتك برسم.',['افتح الصفحة تشوف الملخص','دوس تنزيل المصروفات لو عايزها في Excel']],
+cards:['بطاقة الأرض','صورة ملخصة لأرضك تبعتها أو تحتفظ بيها.',['اختار الأرض','دوس «تنزيل البطاقة صورة»']],
+map:['الخريطة','تفتح مكان أرضك أو قريتك على خرائط جوجل.',['دوس «افتح في خرائط جوجل»']],
+settings:['الإعدادات','اسمك وكلمة المرور وحجم الخط وحفظ بياناتك.',['دوس «تنزيل نسخة» كل فترة عشان بياناتك متضيعش','«كبّر الخط» لو الكتابة صغيرة']]};
+const helpHtml=k=>{const h=HELP[k];return `<b class="lbl">فايدتها</b><p>${h[1]}</p><b class="lbl">طريقة الاستخدام</b><ol>${h[2].map(x=>`<li>${x}</li>`).join('')}</ol>`};
+function showHelp(k){const d=document.createElement('div');d.id='help';d.innerHTML=`<div class="card" role="dialog" aria-modal="true"><div class="big" style="font-size:21px">${HELP[k][0]}</div>${helpHtml(k)}<button type="button" class="btn">فهمت</button></div>`;d.onclick=e=>{if(e.target===d||e.target.closest('button')){e.stopPropagation();d.remove()}};app.appendChild(d)}
+V.howto=()=>{page('إزاي تستخدم التطبيق',`<div class="card">امشي بالترتيب ده، ومن أي خانة دوس «؟» فوق عشان تعرف طريقتها.</div>${STEPS.map(([t,d,items],i)=>`<div class="bar"><span class="no">${i+1}</span> ${t}</div>${items.map(([r,,n])=>`<div class="card"><b>${n}</b>${helpHtml(r)}<button class="btn g" data-go="${r}">افتح ${n}</button></div>`).join('')}`).join('')}<div class="bar">كمان</div>${['map','settings'].map(r=>`<div class="card"><b>${HELP[r][0]}</b>${helpHtml(r)}</div>`).join('')}<button class="btn" data-go="home">ابدأ</button>`,'home')};
+const stepsHtml=()=>STEPS.map(([t,d,items],i)=>`<div class="step"><span class="no">${i+1}</span><div><b>${t}</b><small>${d}</small></div></div><div class="grid ${items.length===2?'':items.length===4?'':'three'}">${items.map(([r,ic_,n])=>`<button class="tile" data-go="${r}">${tileIc(ic_)}${n}</button>`).join('')}</div>`).join('');
+
 /* ===== التنقل ===== */
 let shown='';
-function render(){const keepY=shown===location.hash?app.querySelector('.scroll')?.scrollTop||0:0;shown=location.hash;
+const applyBig=()=>app.classList.toggle('big-text',!!load('ghars:big',false));
+function render(){applyBig();const keepY=shown===location.hash?app.querySelector('.scroll')?.scrollTop||0:0;shown=location.hash;
   const [r,a]=location.hash.slice(1).split('/');
   let name=V[r]?r:'splash';
   if(!user&&!['splash','login','register'].includes(name))name='login';
@@ -360,11 +527,61 @@ function render(){const keepY=shown===location.hash?app.querySelector('.scroll')
   V[name](a?decodeURIComponent(a):undefined);const sc=app.querySelector('.scroll');if(sc)sc.scrollTop=keepY}
 const send=f=>{if(f.reportValidity())f.dispatchEvent(new Event('submit',{cancelable:true}))};
 app.addEventListener('keydown',e=>{const f=e.target.form;if(f&&e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();send(f)}});
-app.addEventListener('click',e=>{const sb=e.target.closest('form button:not([type=button])');if(sb){e.preventDefault();return send(sb.form)}const y=e.target.closest('[data-eye]');if(y){const i=y.previousElementSibling;i.type=i.type==='password'?'text':'password';return}const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);if(e.target.closest('[data-back]')){if(history.length>1)history.back();else go('home')}});
+app.addEventListener('click',e=>{const hp=e.target.closest('[data-help]');if(hp)return showHelp(hp.dataset.help);const sb=e.target.closest('form button:not([type=button])');if(sb){e.preventDefault();return send(sb.form)}const y=e.target.closest('[data-eye]');if(y){const i=y.previousElementSibling;i.type=i.type==='password'?'text':'password';return}const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);if(e.target.closest('[data-back]')){if(history.length>1)history.back();else go('home')}});
 window.addEventListener('hashchange',render);
 if(user)loadDb();
 location.hash='';render();boot();
-setTimeout(()=>{if(!location.hash)go(user?'home':'login')},2500);
+setTimeout(()=>{if(!location.hash)go(user?'home':'login')},4500);
+</script>
+
+<style>
+.spk{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--gold);cursor:pointer;flex:none;position:relative;z-index:2;vertical-align:middle;margin-inline-start:8px;font-size:18px;line-height:1;text-shadow:none;box-shadow:0 1px 4px #0003}
+.spk::before{content:"🔊"}
+.tile{position:relative}.tile>.spk{position:absolute;top:4px;left:4px;width:32px;height:32px;margin:0;font-size:15px}
+#readall{position:absolute;z-index:1500;left:12px;bottom:84px;width:58px;height:58px;font-size:28px;margin:0;background:var(--gold);border-color:var(--g)}
+.no-voice .spk{display:none}
+</style>
+<script>
+(()=>{
+const synth=window.speechSynthesis,root=document.getElementById('app');
+const enabled=()=>load('ghars:voice',true);
+let current='',queue=0,keep=[];
+const clean=t=>String(t||'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D↗✨✓•«»]/gu,' ').replace(/ج\.م/g,'جنيه').replace(/[ \t]+/g,' ').trim();
+const fail=()=>toast.quiet('الصوت مش شغال هنا. افتح التطبيق في Chrome واتأكد إن صوت العربي متثبت على الموبايل');
+function talk(text){
+  text=clean(text);if(!text)return;
+  if(!synth||!window.SpeechSynthesisUtterance)return fail();
+  if(text===current&&(synth.speaking||synth.pending)){current='';queue++;synth.cancel();return}
+  current=text;const my=++queue;synth.cancel();
+  const parts=text.split(/[\n.؟!:]+/).map(x=>x.trim()).filter(Boolean).flatMap(x=>x.match(/.{1,150}(\s|$)|.{1,150}/g));
+  const v=synth.getVoices().find(v=>/^ar[-_]EG/i.test(v.lang))||synth.getVoices().find(v=>/^ar/i.test(v.lang));
+  keep=parts.map(p=>{const u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:'ar-EG';if(v)u.voice=v;u.rate=.9;u.onerror=e=>{if(my===queue&&!['canceled','interrupted'].includes(e.error)){queue++;fail()}};return u});
+  keep.forEach(u=>synth.speak(u))}
+synth?.getVoices();
+/* الرسائل تتقال بصوت */
+const show=toast;toast=m=>{show(m);if(enabled()&&synth&&navigator.userActivation?.hasBeenActive!==false)talk(m)};toast.quiet=show;
+const textOf=el=>{if(el.matches('.fld')){const i=el.querySelector('input,select');return i.placeholder||i.getAttribute('aria-label')||''}return el.innerText};
+const SEL='.tile,.card,.bar,.step,.alert,.btn,.due,.howto,label.l,.chips label,.dark h2,.fld,.crop div,.hero div,button.chip';
+function decorate(){
+  root.classList.toggle('no-voice',!enabled());
+  root.querySelectorAll(SEL).forEach(el=>{
+    if(el.querySelector(':scope>.spk'))return;
+    if(el.matches('.card')&&el.querySelector('input,select,textarea,.chip'))return;
+    if(el.matches('.fld')&&(el.closest('form')?.querySelector('label.l')||!el.querySelector('input,select')?.matches('[placeholder],[aria-label]')))return;
+    const s=document.createElement('span');s.className='spk';s.setAttribute('role','button');s.setAttribute('aria-label','اسمع');el.appendChild(s)});
+  const want=enabled()&&!!root.querySelector('.scroll,.dark:not(.splash)'),b=document.getElementById('readall');
+  if(want&&!b){const r=document.createElement('span');r.id='readall';r.className='spk';r.setAttribute('role','button');r.setAttribute('aria-label','اقرا الصفحة كلها');root.appendChild(r)}
+  else if(!want&&b)b.remove()}
+/* في مرحلة الالتقاط عشان الزرار اللي جواه ما يتنفذش */
+root.addEventListener('click',e=>{const s=e.target.closest('.spk');if(!s)return;e.preventDefault();e.stopPropagation();
+  if(s.id==='readall'){const help=document.getElementById('help');const box=help||root.querySelector('.scroll,.dark');return talk(box.innerText)}
+  talk(textOf(s.parentElement))},true);
+window.addEventListener('hashchange',()=>{queue++;current='';synth?.cancel()});
+new MutationObserver(decorate).observe(root,{childList:true,subtree:true});
+/* زرار تشغيل وإيقاف الصوت في الإعدادات */
+new MutationObserver(()=>{const big=document.getElementById('big');if(big&&!document.getElementById('voice')){const b=document.createElement('button');b.type='button';b.id='voice';b.className='btn g';b.style.marginBottom='10px';b.textContent=enabled()?'🔇 اقفل زراير الصوت':'🔊 شغّل زراير الصوت';b.onclick=()=>{save('ghars:voice',!enabled());queue++;synth?.cancel();render()};big.before(b)}}).observe(root,{childList:true,subtree:true});
+decorate();
+})();
 </script>
 
 </body></html>
